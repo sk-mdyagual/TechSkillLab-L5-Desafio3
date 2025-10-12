@@ -1,11 +1,13 @@
 package challenge;
 
+import java.util.Comparator;
 import java.util.stream.Collectors;
 
 public class MainChallenge {
     public static void main(String[] args) {
         //salaryStats();
-        groupByGenderAndDepartment();
+        //groupByGenderAndDepartment();
+        topSeniorEmployees(3);
     }
 
     record SalaryStats (Double min, Double max, Double avg){}
@@ -53,6 +55,20 @@ public class MainChallenge {
             System.out.println("\n----------" + department + " DEPARTMENT----------");
             genderListMap.forEach((gender, employees) -> System.out.println(gender + " (" + employees.size() + "):\t" + employees));
         });
+    }
+
+    static void topSeniorEmployees(Integer maxSize) {
+        System.out.println("\n==========TOP " + maxSize + " SENIOR EMPLOYEES==========");
+
+        var baseEmployees = Utils.generateEmployees();
+
+        var result = baseEmployees.stream()
+                .filter(Employee::isActive)
+                .sorted(Comparator.comparing(Employee::startDate))
+                .limit(maxSize)
+                .toList();
+
+       result.forEach(System.out::println);
     }
 
 }

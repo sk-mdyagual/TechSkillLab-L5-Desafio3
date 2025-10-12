@@ -22,6 +22,7 @@ public class Utils {
         employees.add(new Employee("John", "Mbappe", Employee.Gender.MALE, Employee.Department.HUMAN_RESOURCES, "Psychologist", new BigDecimal(3400), LocalDate.parse("2024-08-01"), Boolean.FALSE));
         employees.add(new Employee("Leonel", "Alvarez", Employee.Gender.MALE, Employee.Department.HUMAN_RESOURCES, "AI Psychology Prompts expert", new BigDecimal(1500), LocalDate.parse("2025-08-01"), LocalDate.parse("2025-08-02")));
         employees.add(new Employee("Tino", "Asprilla", Employee.Gender.MALE, Employee.Department.ACCOUNTING, "AI Accounting Prompt Supervisor", new BigDecimal(7600), LocalDate.parse("2025-04-01"), LocalDate.parse("2025-07-02")));
+        employees.add(new Employee("Mikasa", "Carvajal", Employee.Gender.FEMALE, Employee.Department.IT, "Titan Huntress", new BigDecimal(11000), LocalDate.parse("2023-03-03"), LocalDate.parse("2024-04-04")));
         return employees;
     }
 }

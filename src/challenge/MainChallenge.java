@@ -7,10 +7,9 @@ public class MainChallenge {
     public static void main(String[] args) {
         //salaryStats();
         //groupByGenderAndDepartment();
-        topSeniorEmployees(3);
+        //topSeniorEmployees(3);
+        activeEmployeesByDepartment();
     }
-
-    record SalaryStats (Double min, Double max, Double avg){}
 
     static void salaryStats() {
         System.out.println("\n==========SALARY STATS (MIN, MAX & AVG)==========");
@@ -38,12 +37,12 @@ public class MainChallenge {
         System.out.println(activeEmployeesStats);
     }
 
-
     static void groupByGenderAndDepartment() {
         System.out.println("\n==========GROUP BY GENDER & DEPARTMENT==========");
         var baseEmployees = Utils.generateEmployees();
 
         var result = baseEmployees.stream()
+                .filter(Employee::isActive)
                 .collect(
                         Collectors.groupingBy(
                                 Employee::department,
@@ -68,7 +67,36 @@ public class MainChallenge {
                 .limit(maxSize)
                 .toList();
 
-       result.forEach(System.out::println);
+        result.forEach(System.out::println);
+    }
+
+    static void activeEmployeesByDepartment() {
+        System.out.println("\n==========ACTIVE EMPLOYEES BY DEPARTMENT==========");
+
+        var baseEmployees = Utils.generateEmployees();
+
+        var result = baseEmployees.stream()
+                .collect(
+                        Collectors.groupingBy(
+                                Employee::department,
+                                Collectors.collectingAndThen(
+                                        Collectors.groupingBy(
+                                                Employee::isActive,
+                                                Collectors.collectingAndThen(Collectors.counting(), Long::intValue)
+                                        ),
+                                        statusesByDepartment -> {
+                                            var totalEmployees = statusesByDepartment.values().stream().mapToInt(Integer::intValue).sum();
+                                            var activeEmployees = statusesByDepartment.get(true);
+                                            return totalEmployees == 0 ? 0 : activeEmployees * 100.00 / totalEmployees;
+                                        }
+                                )
+                        )
+                );
+
+        System.out.println(result);
+    }
+
+    record SalaryStats(Double min, Double max, Double avg) {
     }
 
 }

@@ -4,19 +4,24 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Comparator;
+import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class MainChallenge {
     public static void main(String[] args) {
-        //salaryStats();
-        //groupByGenderAndDepartment();
-        //topSeniorEmployees(3);
-        //activeEmployeesByDepartment();
-//        measureAverageFunctionPerformance(5_000_000, StreamType.SEQUENTIAL);
-//        measureAverageFunctionPerformance(5_000_000, StreamType.PARALLEL);
-//        measureEmployeeGroupingPerformance(5_000_000, StreamType.PARALLEL);
-//        measureEmployeeGroupingPerformance(5_000_000, StreamType.SEQUENTIAL);
+        salaryStats();
+        groupByGenderAndDepartment();
+        topSeniorEmployees(3);
+        activeEmployeesByDepartment();
+
+        System.out.println("\n==========PERFORMANCE==========");
+
+        var employees = Utils.generateEmployees(5_000_000);
+        measureAverageFunctionPerformance(employees, StreamType.PARALLEL);
+        measureAverageFunctionPerformance(employees, StreamType.SEQUENTIAL);
+        measureEmployeeGroupingPerformance(employees, StreamType.PARALLEL);
+        measureEmployeeGroupingPerformance(employees, StreamType.SEQUENTIAL);
     }
 
     static void salaryStats() {
@@ -104,8 +109,8 @@ public class MainChallenge {
         System.out.println(result);
     }
 
-    static void measureAverageFunctionPerformance(Integer amountOfRegisters, StreamType streamType) {
-        var employees = Utils.generateEmployees(amountOfRegisters);
+    static void measureAverageFunctionPerformance(List<Employee> employees, StreamType streamType) {
+        //var employees = Utils.generateEmployees(amountOfRegisters);
 
         Instant start = Instant.now();
         Stream<Employee> stream = streamType.equals(StreamType.PARALLEL) ? employees.parallelStream() : employees.stream();
@@ -120,8 +125,8 @@ public class MainChallenge {
         System.out.println("[" + streamType.name() + "] Result: " + result + ". Calculated in " + Duration.between(start, end).toMillis() + " ms");
     }
 
-    static void measureEmployeeGroupingPerformance(Integer amountOfRegisters, StreamType streamType) {
-        var employees = Utils.generateEmployees(amountOfRegisters);
+    static void measureEmployeeGroupingPerformance(List<Employee> employees, StreamType streamType) {
+        //var employees = Utils.generateEmployees(amountOfRegisters);
 
         Instant start = Instant.now();
         Stream<Employee> stream = streamType.equals(StreamType.PARALLEL) ? employees.parallelStream() : employees.stream();

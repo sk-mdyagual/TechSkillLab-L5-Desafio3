@@ -3,7 +3,7 @@ package resources;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-public class Empleado {
+public class Empleado{
     private String nombre;
     private String apellido;
     private String genero;

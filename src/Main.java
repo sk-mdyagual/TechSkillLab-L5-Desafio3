@@ -1,101 +1,152 @@
-import resources.Empleado;
-
+import resources.*;
 import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Month;
 import java.util.*;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
 
 public class Main {
     public static void main(String[] args) {
         List<Empleado> empleados = new ArrayList<>();
         loadEmpleados(empleados);
 
-        //To-do: Filtrar empleados por un atributo: departamento
-        Predicate<Empleado> itDept = e -> "Informática".equalsIgnoreCase(e.getDepartamento());
+        //////////////////////////////////////////////////////////////////////////////////////////////
+        //Actividad 1
+        //Cálculo de estadísticas de salario
+        //Cálculo del salario mínimo
+        Double salarioMinimo = empleados.stream()
+                .min(Comparator.comparing(Empleado::getSalario))
+                .map(e -> e.getSalario().doubleValue()).get();
+        //Cálculo del salario máximo
+        Double salarioMaximo = empleados.stream()
+                .max(Comparator.comparing(Empleado::getSalario))
+                .map(e -> e.getSalario().doubleValue()).get();
 
-        //To-do: Ordenar empleados por un atributo: Nombre
-        Comparator<Empleado> porNombre = Comparator.comparing(Empleado::getNombre);
+        //Cálculo del salario promedio
+        Double salarioPromedio = empleados.stream()
+                .mapToDouble(e -> e.getSalario().doubleValue())
+                .average().getAsDouble();
 
-        //To-do: Generar un mapa que me permita tener como clave los departamentos y como valor el total de empleados por departamento
-        Function<List<Empleado>, Map<String, Integer>> deptCount = list -> {
-            Map<String, Integer> map = new HashMap<>();
-            for (Empleado e : list) {
-                map.merge(e.getDepartamento(), 1, Integer::sum);
-            }
-            return map;
-        };
-        //Con stream
-        Function<List<Empleado>, Map<String, Integer>> deptCountS = list ->
-                list.stream()
-                        .collect(Collectors.groupingBy(
-                                Empleado::getDepartamento,
-                                Collectors.collectingAndThen(
-                                        Collectors.counting(),
-                                        Long::intValue
-                                )
-                ));
+        System.out.println("=== Calculo Estadísticas del Salario  ===");
+        System.out.println("El salario minimo es: " + salarioMinimo);
+        System.out.println("El salario máximo es: " + salarioMaximo);
+        System.out.println("El salario promedio es: " + String.format("%.2f", salarioPromedio));
+
+        //////////////////////////////////////////////////////////////////////////////////////////////
+        //Actividad 2
+        //Agrupar por género y departamento
+        Map<String, List<Empleado>> mapaEmpleadosPorGeneroYDepartamento = empleados.stream()
+                .collect(Collectors.groupingBy(e -> e.getGenero() + "-" + e.getDepartamento()));
+
+        System.out.println("=== Mapa Empleados agrupados por género y departamento  ===");
+        mapaEmpleadosPorGeneroYDepartamento.forEach((genero_departamento, listaEmpleadosPorGeneroYDepartamento) -> {
+            System.out.println("Género Y Departamento: " + genero_departamento);
+            listaEmpleadosPorGeneroYDepartamento.forEach(e ->
+                    System.out.println("Empleado: " + e.getNombre() + " " + e.getApellido())
+            );
+            System.out.println();
+        });
+
+        //////////////////////////////////////////////////////////////////////////////////////////////
+        //Actividad 3
+        //Obtener los 3 empleados con más antigüedad
+
+        List<Empleado> empleadosMayorAntiguedad = empleados.stream()
+                .sorted(Comparator.comparing(Empleado::getFechaIng))
+                .limit(3)
+                .collect(Collectors.toList());
 
 
-        //To-do: Mostrar empleados por un consumer: Contratados en determinado mes
-        Consumer<Empleado> showIfJanuary = e -> {
-            if (e.getFechaIng().getMonth() == Month.JANUARY) {
-                System.out.println(e);
-            }
-        };
+        System.out.println("=== Los 3 Empleado con Mayor Antiguedad  ===");
+        empleadosMayorAntiguedad.forEach(e ->
+        System.out.println("Empleado: " + e.getNombre() + " " + e.getApellido() +
+                " - Departamento: " + e.getDepartamento() + " - Cargo: " + e.getCargo() +
+                " - Fecha de Ingreso: " + e.getFechaIng()));
 
-        //Con stream
-        Consumer<Empleado> show = System.out::println;
+        //////////////////////////////////////////////////////////////////////////////////////////////
+        //Actividad Número 4
+        //Generar un mapa <String,Double> con el porcentaje de empleados activos por departamento.
+        Map<String,List<Empleado>> mapaEmpleadosPorDepartamento = empleados.stream()
+                .collect(Collectors.groupingBy(Empleado::getDepartamento));
 
+        System.out.println("=== Porcentaje de empleados activos por departamento  ===");
+        mapaEmpleadosPorDepartamento.forEach((departamento, listaEmpleadosPorDepartamento) -> {
+            long numeroTotalEmpleadosPorDepto = listaEmpleadosPorDepartamento.stream().count();
+            long numeroTotalEmpleadosActivosPorDepto = listaEmpleadosPorDepartamento.stream()
+                    .filter(e -> e.getActive().equals(true))
+                    .count();
+            double porcentaje = (double)(numeroTotalEmpleadosActivosPorDepto*100/numeroTotalEmpleadosPorDepto);
+            System.out.println("Departamento: " + departamento + " - " +
+                            String.format("%.2f",porcentaje) + " %");
+        });
 
-        //Uso de las funciones
-        //1. Predicate - Sin stream
-        System.out.println("Predicate result");
-        List<Empleado> itEmployees = new ArrayList<>();
-        for (Empleado e : empleados) {
-            if (itDept.test(e)) {
-                itEmployees.add(e);
-            }
-        }
-        System.out.println(itEmployees);
-        //1. Predicate - Con stream
-        List<Empleado> itEmpleados = empleados.stream()
-                .filter(itDept)
+        //////////////////////////////////////////////////////////////////////////////////////////////
+        //Actividad Número 5
+        //Generar un mapa <String,Double> con el porcentaje de empleados activos por departamento.
+        /*
+        * Compara el rendimiento entre .stream y parallemStream() (tiempo de ejecución) generando una
+        * lista de 5 millones de empleados con datos aleatorios.
+        *    -Calcular Salario Promedio(usando stream y parallelStream).
+        *    -Cantidad de Empleados por departamento(collectors.groupby)
+        * */
+        List<Empleado> empleadosPruebaPerformance = IntStream.range(0, 5_000_000)
+                .mapToObj(i -> new Empleado("Nombre" + i, "Apellido" + i, "Genero"+i, "TI", "Desarrollador",
+                        new BigDecimal("2500"), LocalDate.now(), null, true))
                 .toList();
-        System.out.println(itEmpleados);
 
+        //Actividad Número 5.1
+        //Cálculo del salario promedio
+        //Secuencial
+        Instant startSeq = Instant.now();
+        Double salarioPromedioSecuencial = empleadosPruebaPerformance.stream()
+                .mapToDouble(e -> e.getSalario().doubleValue())
+                .average().getAsDouble();
+        Instant endSeq = Instant.now();
+        System.out.println("=== Calculo Salario Promedio - Performance  ===");
+        System.out.println("Promedio secuencial: " + salarioPromedioSecuencial + " en " +
+                Duration.between(startSeq, endSeq).toMillis() + " ms");
 
-        //2. Comparator - Sin stream
-        System.out.println("Comparator result");
-        List<Empleado> orderEmpleados = new ArrayList<>(List.copyOf(empleados));
-        orderEmpleados.sort(porNombre);
-        System.out.println(orderEmpleados);
-        //2. Comparator - Con stream
-        List<Empleado> sorted = empleados.stream()
-                .sorted(porNombre)
-                .toList();
-        System.out.println(sorted);
-        //sorted.forEach(System.out::println);
+        //Paralelo
+        Instant startPar = Instant.now();
+        Double salarioPromedioParalelo = empleadosPruebaPerformance.parallelStream()
+                .mapToDouble(e -> e.getSalario().doubleValue())
+                .average().getAsDouble();
+        Instant endPar = Instant.now();
+        System.out.println("Promedio paralelo: " + salarioPromedioParalelo + " en " +
+                Duration.between(startPar, endPar).toMillis() + " ms");
 
-        //3. Function - Sin stream
-        System.out.println("Function result");
-        Map<String, Integer> totalPorDept = deptCount.apply(empleados);
-        //3. Function - Con stream
-        Map<String, Integer> totalPorDeptS = deptCountS.apply(empleados);
-        System.out.println(totalPorDept);
+        System.out.println();
+        //Actividad Número 5.2
+        //Calculo del número de empleados por departamento
+        //Secuencial
+        Instant startSeq2 = Instant.now();
+        Map<String,Long> mapaNumeroEmpleadosPorDeptoSeq = empleadosPruebaPerformance.stream()
+                .collect(Collectors.groupingBy(Empleado::getDepartamento, Collectors.counting()));
+        System.out.println("=== Calculo Número de Empleados por Departamento - Performance  ===");
+        mapaNumeroEmpleadosPorDeptoSeq.forEach((departamento, numeroEmpleadosPorDepto) -> {
+            System.out.println("Departamento: " + departamento + " - Número de Empleados: " + numeroEmpleadosPorDepto);
+        });
 
-        //4. Consumer - Sin stream
-        System.out.println("Consumer result");
-        for (Empleado e : empleados) {
-            showIfJanuary.accept(e);
-        }
-        //4. Consumer - Con stream
-        empleados.stream()
-                .filter(e -> e.getFechaIng().getMonth() ==  Month.JANUARY)
-                .forEach(show);
+        Instant endSeq2 = Instant.now();
+        System.out.println("Calculo Número de Empleados por Departamento -  secuencial: " + mapaNumeroEmpleadosPorDeptoSeq + " en " +
+                Duration.between(startSeq2, endSeq2).toMillis() + " ms");
+
+        //Paralelo
+        Instant startPar2 = Instant.now();
+        Map<String,Long> mapaNumeroEmpleadosPorDeptoPar = empleadosPruebaPerformance.parallelStream()
+                .collect(Collectors.groupingBy(Empleado::getDepartamento, Collectors.counting()));
+
+        mapaNumeroEmpleadosPorDeptoPar.forEach((departamento, numeroEmpleadosPorDepto) -> {
+            System.out.println("Departamento: " + departamento + " - Número de Empleados: " + numeroEmpleadosPorDepto);
+        });
+
+        Instant endPar2 = Instant.now();
+        System.out.println("Calculo Número de Empleados por Departamento -  paralelo: " + mapaNumeroEmpleadosPorDeptoPar + " en " +
+                Duration.between(startPar2, endPar2).toMillis() + " ms");
 
     }
 

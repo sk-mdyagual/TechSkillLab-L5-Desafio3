@@ -1,6 +1,6 @@
 package streams;
 
-import resources.Empleado;
+import resources.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

@@ -4,8 +4,11 @@ import java.util.stream.Collectors;
 
 public class MainChallenge {
     public static void main(String[] args) {
-        salaryStats();
+        //salaryStats();
+        groupByGenderAndDepartment();
     }
+
+    record SalaryStats (Double min, Double max, Double avg){}
 
     static void salaryStats() {
         System.out.println("\n==========SALARY STATS (MIN, MAX & AVG)==========");
@@ -33,5 +36,38 @@ public class MainChallenge {
         System.out.println(activeEmployeesStats);
     }
 
-    record SalaryStats (Double min, Double max, Double avg){}
+
+    static void groupByGenderAndDepartment() {
+        System.out.println("\n==========GROUP BY GENDER & DEPARTMENT==========");
+        var baseEmployees = Utils.generateEmployees();
+
+        var result = baseEmployees.stream()
+                .collect(
+                        Collectors.groupingBy(
+                                Employee::department,
+                                Collectors.groupingBy(Employee::gender)
+                        )
+                );
+
+        result.forEach((department, genderListMap) -> {
+            System.out.println("\n----------" + department + " DEPARTMENT----------");
+            genderListMap.forEach((gender, employees) -> System.out.println(gender + " (" + employees.size() + "):\t" + employees));
+        });
+    }
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

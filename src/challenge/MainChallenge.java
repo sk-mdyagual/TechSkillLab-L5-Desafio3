@@ -1,14 +1,22 @@
 package challenge;
 
+import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class MainChallenge {
     public static void main(String[] args) {
         //salaryStats();
         //groupByGenderAndDepartment();
         //topSeniorEmployees(3);
-        activeEmployeesByDepartment();
+        //activeEmployeesByDepartment();
+//        measureAverageFunctionPerformance(5_000_000, StreamType.SEQUENTIAL);
+//        measureAverageFunctionPerformance(5_000_000, StreamType.PARALLEL);
+//        measureEmployeeGroupingPerformance(5_000_000, StreamType.PARALLEL);
+//        measureEmployeeGroupingPerformance(5_000_000, StreamType.SEQUENTIAL);
     }
 
     static void salaryStats() {
@@ -95,6 +103,39 @@ public class MainChallenge {
 
         System.out.println(result);
     }
+
+    static void measureAverageFunctionPerformance(Integer amountOfRegisters, StreamType streamType) {
+        var employees = Utils.generateEmployees(amountOfRegisters);
+
+        Instant start = Instant.now();
+        Stream<Employee> stream = streamType.equals(StreamType.PARALLEL) ? employees.parallelStream() : employees.stream();
+
+        var result = stream.map(Employee::salary)
+                .mapToDouble(BigDecimal::doubleValue)
+                .average()
+                .orElse(0);
+
+        Instant end = Instant.now();
+
+        System.out.println("[" + streamType.name() + "] Result: " + result + ". Calculated in " + Duration.between(start, end).toMillis() + " ms");
+    }
+
+    static void measureEmployeeGroupingPerformance(Integer amountOfRegisters, StreamType streamType) {
+        var employees = Utils.generateEmployees(amountOfRegisters);
+
+        Instant start = Instant.now();
+        Stream<Employee> stream = streamType.equals(StreamType.PARALLEL) ? employees.parallelStream() : employees.stream();
+
+        var result = stream.collect(
+                Collectors.groupingBy(Employee::department, Collectors.counting())
+        );
+
+        Instant end = Instant.now();
+
+        System.out.println("[" + streamType.name() + "] Result: " + result + ". Calculated in " + Duration.between(start, end).toMillis() + " ms");
+    }
+
+    enum StreamType {PARALLEL, SEQUENTIAL}
 
     record SalaryStats(Double min, Double max, Double avg) {
     }

@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 public class Utils {
     static List<Employee> generateEmployees() {
@@ -22,7 +23,29 @@ public class Utils {
         employees.add(new Employee("John", "Mbappe", Employee.Gender.MALE, Employee.Department.HUMAN_RESOURCES, "Psychologist", new BigDecimal(3400), LocalDate.parse("2024-08-01"), Boolean.FALSE));
         employees.add(new Employee("Leonel", "Alvarez", Employee.Gender.MALE, Employee.Department.HUMAN_RESOURCES, "AI Psychology Prompts expert", new BigDecimal(1500), LocalDate.parse("2025-08-01"), LocalDate.parse("2025-08-02")));
         employees.add(new Employee("Tino", "Asprilla", Employee.Gender.MALE, Employee.Department.ACCOUNTING, "AI Accounting Prompt Supervisor", new BigDecimal(7600), LocalDate.parse("2025-04-01"), LocalDate.parse("2025-07-02")));
-        employees.add(new Employee("Mikasa", "Carvajal", Employee.Gender.FEMALE, Employee.Department.IT, "Titan Huntress", new BigDecimal(11000), LocalDate.parse("2023-03-03"), LocalDate.parse("2024-04-04")));
+        employees.add(new Employee("Mikasa", "Carvajal", Employee.Gender.FEMALE, Employee.Department.IT, "Software Engineer", new BigDecimal(11000), LocalDate.parse("2023-03-03"), LocalDate.parse("2024-04-04")));
+        employees.add(new Employee("John", "Unoe", Employee.Gender.FEMALE, Employee.Department.ADMINISTRATIVE, "Cool dude", new BigDecimal(2000), LocalDate.parse("2023-03-03"), Boolean.FALSE));
+        employees.add(new Employee("John", "Doe", Employee.Gender.FEMALE, Employee.Department.DATA, "Cool dude that knows python", new BigDecimal(6000), LocalDate.parse("2023-03-03"), Boolean.FALSE));
+        employees.add(new Employee("Jane", "Unoe", Employee.Gender.FEMALE, Employee.Department.ACCOUNTING, "Master of books", new BigDecimal(7000), LocalDate.parse("2023-03-03"), Boolean.FALSE));
+        employees.add(new Employee("Jane", "Doe", Employee.Gender.FEMALE, Employee.Department.HUMAN_RESOURCES, "Talent Acquisitor", new BigDecimal(6000), LocalDate.parse("2023-03-03"), Boolean.FALSE));
+        employees.add(new Employee("Super", "Man", Employee.Gender.FEMALE, Employee.Department.SECURITY, "Super", new BigDecimal(1000), LocalDate.parse("2023-03-03"), Boolean.FALSE));
         return employees;
+    }
+
+    static List<Employee> generateEmployees(Integer amount) {
+        return IntStream.range(0, amount)
+                .mapToObj(
+                        i -> new Employee(
+                                "John " + i,
+                                "Doe " + i,
+                                Employee.Gender.MALE,
+                                i % 2 == 0 ? Employee.Department.IT : i % 3 == 0 ? Employee.Department.DATA : Employee.Department.HUMAN_RESOURCES,
+                                "Vibe Coder",
+                                new BigDecimal("777"),
+                                LocalDate.now(),
+                                Boolean.FALSE
+                        )
+                )
+                .toList();
     }
 }

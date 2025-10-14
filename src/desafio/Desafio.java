@@ -26,7 +26,7 @@ public class Desafio {
         System.out.println("Salario Max: " + statistics.getMax());
         System.out.println("Salario Min: " + statistics.getMin());
         System.out.println("Salario Avg: " + statistics.getAverage());
-*/
+
         System.out.println("\n******** Ejecicio 2 agrupacion por genero y departamento ********\n");
         var groupByGenderAndDept = empleados.stream()
                 .collect(Collectors.groupingBy(

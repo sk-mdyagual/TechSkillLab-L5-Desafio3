@@ -4,6 +4,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.Month;
 import java.util.*;
+import java.util.Random;
+import java.util.Comparator;
+import java.util.DoubleSummaryStatistics;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -13,6 +16,82 @@ public class Main {
     public static void main(String[] args) {
         List<Empleado> empleados = new ArrayList<>();
         loadEmpleados(empleados);
+
+        // 1) Estadísticas de salario (mín, máx, promedio)
+        DoubleSummaryStatistics stats = empleados.stream()
+                .map(Empleado::getSalario)
+                .mapToDouble(bd -> bd.doubleValue())
+                .summaryStatistics();
+        System.out.println("\n[1] Estadísticas salario -> min: " + stats.getMin()
+                + ", max: " + stats.getMax()
+                + ", avg: " + String.format("%.2f", stats.getAverage()));
+
+        // 2) Agrupar por género y por departamento
+        Map<String, Map<String, List<Empleado>>> porGeneroYDepto = empleados.stream()
+                .collect(Collectors.groupingBy(Empleado::getGenero,
+                        Collectors.groupingBy(Empleado::getDepartamento)));
+        System.out.println("\n[2] Agrupación por género y departamento:");
+        porGeneroYDepto.forEach((genero, mapaDept) -> {
+            System.out.println("  " + genero + ":");
+            mapaDept.forEach((dept, lista) -> System.out.println("    " + dept + " -> " + lista.size()));
+        });
+
+        // 3) Top 3 de mayor antigüedad (fecha de ingreso más antigua)
+        List<Empleado> top3Antiguos = empleados.stream()
+                .sorted(Comparator.comparing(Empleado::getFechaIng))
+                .limit(3)
+                .collect(Collectors.toList());
+        System.out.println("\n[3] Top 3 más antiguos:");
+        top3Antiguos.forEach(e -> System.out.println("  " + e.getNombre() + " " + e.getApellido() + " | Ingreso: " + e.getFechaIng()));
+
+        // 4) Porcentaje de empleados activos por departamento -> Map<String, Double>
+        Map<String, Double> porcentajeActivosPorDepto = empleados.stream()
+                .collect(Collectors.groupingBy(Empleado::getDepartamento,
+                        Collectors.collectingAndThen(Collectors.toList(), lista -> {
+                            long total = lista.size();
+                            long activos = lista.stream().filter(e -> Boolean.TRUE.equals(e.getActive())).count();
+                            return total == 0 ? 0.0 : (activos * 100.0) / total;
+                        })));
+        System.out.println("\n[4] % activos por departamento:");
+        porcentajeActivosPorDepto.forEach((dept, pct) -> System.out.println("  " + dept + " -> " + String.format("%.2f%%", pct)));
+
+        // 5) Comparar rendimiento stream vs parallelStream con 5 millones de empleados
+        System.out.println("\n[5] Rendimiento stream vs parallelStream (5M empleados aleatorios)");
+        List<Empleado> bigList = generarEmpleadosAleatorios(5_000_000);
+
+        long t0 = System.nanoTime();
+        double avgSalaryStream = bigList.stream()
+                .map(Empleado::getSalario)
+                .mapToDouble(bd -> bd.doubleValue())
+                .average().orElse(0.0);
+        long t1 = System.nanoTime();
+
+        long t2 = System.nanoTime();
+        double avgSalaryParallel = bigList.parallelStream()
+                .map(Empleado::getSalario)
+                .mapToDouble(bd -> bd.doubleValue())
+                .average().orElse(0.0);
+        long t3 = System.nanoTime();
+
+        long t4 = System.nanoTime();
+        Map<String, Long> countByDeptStream = bigList.stream()
+                .collect(Collectors.groupingBy(Empleado::getDepartamento, Collectors.counting()));
+        long t5 = System.nanoTime();
+
+        long t6 = System.nanoTime();
+        Map<String, Long> countByDeptParallel = bigList.parallelStream()
+                .collect(Collectors.groupingBy(Empleado::getDepartamento, Collectors.counting()));
+        long t7 = System.nanoTime();
+
+        System.out.println("  Avg salario (stream): " + String.format("%.2f", avgSalaryStream) +
+                " | tiempo: " + ((t1 - t0) / 1_000_000) + " ms");
+        System.out.println("  Avg salario (parallel): " + String.format("%.2f", avgSalaryParallel) +
+                " | tiempo: " + ((t3 - t2) / 1_000_000) + " ms");
+        System.out.println("  Count por dept (stream): " + countByDeptStream.size() +
+                " | tiempo: " + ((t5 - t4) / 1_000_000) + " ms");
+        System.out.println("  Count por dept (parallel): " + countByDeptParallel.size() +
+                " | tiempo: " + ((t7 - t6) / 1_000_000) + " ms");
+
 
         //To-do: Filtrar empleados por un atributo: departamento
         Predicate<Empleado> itDept = e -> "Informática".equalsIgnoreCase(e.getDepartamento());
@@ -122,6 +201,33 @@ public class Main {
 
     }
 
+    private static List<Empleado> generarEmpleadosAleatorios(int n) {
+        Random rnd = new Random(123); // reproducible
+        String[] departamentos = {"IT", "Ventas", "Talento", "Finanzas", "Operaciones"};
+        String[] generos = {"M", "F"};
+        String[] cargos = {"Desarrollador", "Analista", "Jefe", "Líder", "QA", "Soporte"};
 
+        List<Empleado> list = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) {
+            String nombre = "Emp" + i;
+            String apellido = "Ap" + (i % 10000);
+            String genero = generos[rnd.nextInt(generos.length)];
+            String dept = departamentos[rnd.nextInt(departamentos.length)];
+            String cargo = cargos[rnd.nextInt(cargos.length)];
+            java.math.BigDecimal salario = java.math.BigDecimal.valueOf(600 + rnd.nextInt(5000)); // 600 - 5600
+            java.time.LocalDate fechaIng = java.time.LocalDate.of(2015 + rnd.nextInt(10), 1 + rnd.nextInt(12), 1 + rnd.nextInt(28));
+            java.time.LocalDate fechaSal = null;
+            boolean activo = rnd.nextBoolean();
 
+            if (!activo) {
+                java.time.LocalDate salida = fechaIng.plusDays(rnd.nextInt(365 * 3) + 30);
+                java.time.LocalDate hoy = java.time.LocalDate.now();
+                fechaSal = salida.isAfter(hoy) ? hoy : salida;
+            }
+
+            resources.Empleado e = new resources.Empleado(nombre, apellido, genero, dept, cargo, salario, fechaIng, fechaSal, activo);
+            list.add(e);
+        }
+        return list;
+    }
 }

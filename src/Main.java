@@ -14,6 +14,8 @@ public class Main {
         List<Empleado> empleados = new ArrayList<>();
         loadEmpleados(empleados);
 
+
+        /*
         //To-do: Filtrar empleados por un atributo: departamento
         Predicate<Empleado> itDept = e -> "Informática".equalsIgnoreCase(e.getDepartamento());
 
@@ -96,6 +98,93 @@ public class Main {
         empleados.stream()
                 .filter(e -> e.getFechaIng().getMonth() ==  Month.JANUARY)
                 .forEach(show);
+
+        */
+
+        //Desafio #3
+
+        //Estadisticas de salario
+        System.out.println("------------------------");
+        System.out.println("Estadisticas de salario");
+        System.out.println("------------------------");
+
+        var estaSalario = empleados.stream()
+                .collect(Collectors.summarizingDouble(empleado -> empleado.getSalario()
+                        .doubleValue()
+                ));
+
+        System.out.println("Salario mínimo: $" + estaSalario.getMin());
+        System.out.println("Salario máximo: $" + estaSalario.getMax());
+        System.out.println("Salario promedio: $" + estaSalario.getAverage());
+
+        //Agrupacion por genero y Departamento
+        System.out.println("------------------------");
+        System.out.println("Agrupacion por genero y Departamento");
+        System.out.println("------------------------");
+
+        Map<String, Map<String, List<Empleado>>> grupoGeneroDep = empleados.stream()
+                .collect(Collectors.groupingBy(Empleado::getGenero,
+                        Collectors.groupingBy(Empleado::getDepartamento)));
+
+        grupoGeneroDep.forEach((genero, departamento) -> {
+            System.out.println("Género: " + genero);
+            departamento.forEach((departam, empls) -> {
+                System.out.println("  Departamento: " + departam);
+                empls.forEach(System.out::println);
+            });
+        });
+
+        //Top 3 empleados antiguos
+        System.out.println("------------------------");
+        System.out.println("Top 3 empleados antiguos");
+        System.out.println("------------------------");
+
+        List<Empleado> masAntiguos = empleados.stream()
+                .sorted(Comparator.comparing(Empleado::getFechaIng))
+                .limit(3)
+                .toList();
+
+        masAntiguos.forEach(System.out::println);
+
+        //Empleados activos por Departamento
+        System.out.println("------------------------");
+        System.out.println("Empleados activos por Departamento");
+        System.out.println("------------------------");
+
+        Map<String, Double> activosDepart = empleados.stream()
+                .collect(Collectors.groupingBy(Empleado::getDepartamento,
+                        Collectors.collectingAndThen(Collectors.toList(),
+                                porcentaje -> {
+                                    long porActivos = porcentaje.stream().filter(Empleado::getActive).count();
+                                    return (double) porActivos / porcentaje.size() * 100;
+                                }
+                        )
+                ));
+
+        activosDepart.forEach((departamento, porcentaje) ->
+                System.out.println(departamento + ": " + porcentaje + "% activos"));
+
+        //Comparacion rendimiento .stream .parallelStream
+        System.out.println("------------------------");
+        System.out.println("Comparacion rendimiento .stream .parallelStream");
+        System.out.println("------------------------");
+
+
+        List<Empleado> empleadosMasivos = new ArrayList<>();
+        Random rand = new Random();
+
+        for (int i = 0; i < 5_000_000; i++) {
+            empleadosMasivos.add(new Empleado(
+                    "Empleado" + i,
+                    BigDecimal.valueOf(rand.nextDouble() * 10_000),
+                    rand.nextBoolean(),
+                    rand.nextBoolean() ? "M" : "F",
+                    "Depto" + (i % 10),
+                    LocalDate.of(2000 + rand.nextInt(20), rand.nextInt(12) + 1, rand.nextInt(28) + 1)
+            ));
+        }
+
+
 
     }
 

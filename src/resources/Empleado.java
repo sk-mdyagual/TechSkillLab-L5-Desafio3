@@ -52,6 +52,9 @@ public class Empleado {
         this.isActive = isActive;
     }
 
+    public Empleado(String s, BigDecimal bigDecimal, boolean b, String s1, String s2, LocalDate of) {
+    }
+
     public String getNombre() {
         return nombre;
     }

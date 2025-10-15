@@ -1,4 +1,4 @@
-import resources.Empleado;
+import streams.Empleado;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

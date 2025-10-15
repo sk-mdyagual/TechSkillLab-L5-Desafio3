@@ -1,7 +1,5 @@
 package streams;
 
-import resources.Empleado;
-
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
